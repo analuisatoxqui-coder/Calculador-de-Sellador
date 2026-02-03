@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calculadora de Sellador</title>
+  <style>
+    body{font-family:system-ui;margin:24px;max-width:720px}
+    label{display:block;margin:12px 0 6px}
+    input,select{width:100%;padding:10px;font-size:16px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .box{margin-top:16px;padding:12px;border:1px solid #ddd;border-radius:10px}
+  </style>
+</head>
+<body>
+  <h1>Calculadora de Sellador</h1>
+
+  <div class="row">
+    <div>
+      <label>Ancho de junta (mm)</label>
+      <input id="w" type="number" min="0" step="0.1" value="10">
+    </div>
+    <div>
+      <label>Profundidad (mm)</label>
+      <input id="d" type="number" min="0" step="0.1" value="10">
+    </div>
+  </div>
+
+  <label>Longitud total (m)</label>
+  <input id="L" type="number" min="0" step="0.01" value="50">
+
+  <div class="row">
+    <div>
+      <label>Presentación</label>
+      <select id="pack">
+        <option value="300">Cartucho 300 mL</option>
+        <option value="600">Salchicha 600 mL</option>
+      </select>
+    </div>
+    <div>
+      <label>Merma (%)</label>
+      <input id="waste" type="number" min="0" step="1" value="10">
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Resultado</h2>
+    <p id="out">—</p>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+
+    function calc(){
+      const w_mm = Number(el("w").value || 0);
+      const d_mm = Number(el("d").value || 0);
+      const L_m  = Number(el("L").value || 0);
+      const pack_ml = Number(el("pack").value || 300);
+      const waste = Number(el("waste").value || 0) / 100;
+
+      // mm*mm*m -> (mm^2 * m). Convert m to mm: 1 m = 1000 mm.
+      // Volume in mm^3 = w*d*(L*1000). Convert to mL: 1 mL = 1000 mm^3.
+      const volume_ml = (w_mm * d_mm * (L_m * 1000)) / 1000;
+
+      const total_ml = volume_ml * (1 + waste);
+      const units = total_ml / pack_ml;
+
+      const units_rounded = Math.ceil(units * 10) / 10; // redondeo a 0.1
+      const units_int = Math.ceil(units);
+
+      el("out").textContent =
+        `Sellador estimado: ${total_ml.toFixed(0)} mL · ` +
+        `Equivale a ${units_rounded} unidades (~${units_int} unidades redondeando hacia arriba).`;
+    }
+
+    ["w","d","L","pack","waste"].forEach(id => el(id).addEventListener("input", calc));
+    calc();
+  </script>
+</body>
+</html>
